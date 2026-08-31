@@ -1,0 +1,6 @@
+{
+  "name": "TVK Meeting Registration",
+  "description": "Simple, modern, responsive meeting registration portal for TVK upcoming meetings with Firebase Firestore integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

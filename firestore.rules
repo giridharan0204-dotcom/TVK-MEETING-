@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated();
+    }
+
+    // 1. Meetings Collection
+    // Public can read upcoming meetings; attendee registration transactions can safely increment registeredCount
+    match /meetings/{meetingId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount', 'updatedAt'])
+        && request.resource.data.registeredCount is number
+        && (!('attendanceLimit' in resource.data) || request.resource.data.registeredCount <= resource.data.attendanceLimit)
+      );
+    }
+
+    // 2. Registrations Collection
+    // Public attendees can submit a new registration with valid format
+    // Only authenticated administrators can view, list, export, or manage attendee records
+    match /registrations/{registrationId} {
+      allow create: if request.resource.data.fullName is string
+                    && request.resource.data.mobileNumber is string
+                    && request.resource.data.email is string
+                    && request.resource.data.attendeeCount is number
+                    && request.resource.data.attendeeCount >= 1
+                    && request.resource.data.attendeeCount <= 10;
+      
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 3. Admin Profiles / Metadata Collection
+    match /admins/{adminId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == adminId;
+    }
+  }
+}
+

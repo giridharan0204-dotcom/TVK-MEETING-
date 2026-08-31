@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+    width: 100%;
+  }
+  
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #ffe600;
+    background-color: #420404;
+    overflow-x: hidden;
+    max-width: 100%;
+    width: 100%;
+    position: relative;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Custom Golden Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #2a0303;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #6b0c0c;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 230, 0, 0.2);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8b1212;
+  }
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-tamil {
+  font-family: 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.tvk-red {
+  color: #700808;
+}
+
+.tvk-bg-red {
+  background-color: #700808;
+}
+
+.tvk-bg-darkred {
+  background-color: #520606;
+}
+
+.tvk-text-yellow {
+  color: #ffe600;
+}
+
+.tvk-bg-yellow {
+  background-color: #ffe600;
+}
+
+.tvk-border-yellow {
+  border-color: #ffe600;
+}
+
+.shadow-custom {
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+}
+
+.shadow-gold-glow {
+  box-shadow: 0 0 25px rgba(255, 230, 0, 0.25);
+}
+
+.shadow-gold-glow-lg {
+  box-shadow: 0 0 35px rgba(255, 230, 0, 0.45);
+}
+
+.image-placeholder {
+  background: linear-gradient(135deg, #5c0808 0%, #400404 100%);
+  border: 2px dashed #ffe600;
+}
+
+@keyframes badgeEntrance {
+  0% {
+    opacity: 0;
+    transform: translate(-14px, -10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+.animate-badge-entrance {
+  animation: badgeEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 8px rgba(255, 230, 0, 0.4)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 16px rgba(255, 230, 0, 0.7)); }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  #tvk-video-background-layer video {
+    display: none !important;
+  }
+  .animate-float-slow,
+  .animate-pulse-glow,
+  .animate-badge-entrance {
+    animation: none !important;
+  }
+}
+

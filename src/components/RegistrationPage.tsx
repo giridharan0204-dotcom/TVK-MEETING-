@@ -5,8 +5,9 @@ import { saveRegistration } from '../services/registrationService';
 import { getMeetingCapacityStats } from '../utils/capacityUtils';
 import { 
   User, Phone, Mail, Hash, Users, MapPin, 
-  Building2, ArrowLeft, Loader2, AlertCircle, ShieldCheck, XCircle
+  Building2, ArrowLeft, Loader2, AlertCircle, ShieldCheck, XCircle, Sparkles
 } from 'lucide-react';
+import { motion } from 'motion/react';
 
 interface RegistrationPageProps {
   onNavigate: (page: PageView) => void;
@@ -176,30 +177,41 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
       <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8">
         
         {/* Navigation Breadcrumb & Back */}
-        <div className="mb-4 sm:mb-6 flex items-center justify-between gap-2">
+        <motion.div 
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3 }}
+          className="mb-4 sm:mb-6 flex items-center justify-between gap-2"
+        >
           <button
             id="reg-back-to-home-btn"
             type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-1.5 sm:gap-2 text-[#ffe600] hover:text-[#ffff00] font-bold text-xs sm:text-sm transition-colors py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-full hover:bg-[#4a0606] cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 text-[#ffe600] hover:text-[#ffff00] font-bold text-xs sm:text-sm transition-colors py-2 px-3 sm:px-4 rounded-full bg-[#3d0404]/80 hover:bg-[#4a0606] border border-[#ffe600]/30 cursor-pointer min-h-[40px]"
           >
             <ArrowLeft className="w-4 h-4 text-[#ffe600]" />
             <span>Back to Home</span>
           </button>
 
-          <span className="text-[11px] sm:text-xs font-black text-[#ffe600] bg-[#4a0606] px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-[#ffe600]/40 shrink-0">
-            TVK 2026 Registration
+          <span className="text-[11px] sm:text-xs font-black text-[#ffe600] bg-[#4a0606] px-3 py-1.5 rounded-full border border-[#ffe600]/40 shrink-0">
+            TVK 2026 Official Pass
           </span>
-        </div>
+        </motion.div>
 
         {/* Form Card Container */}
-        <div className="bg-[#4a0606] rounded-2xl border-2 border-[#ffe600]/50 shadow-custom overflow-hidden">
+        <motion.div 
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="bg-[#4a0606] rounded-3xl border-2 border-[#ffe600]/50 shadow-custom overflow-hidden"
+        >
           
           {/* Card Top Banner */}
           <div className="bg-[#380404] p-4 sm:p-6 md:p-8 text-[#ffe600] border-b border-[#ffe600]/30">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <span className="inline-block px-2.5 sm:px-3 py-0.5 bg-[#ffe600] text-[#420404] text-[10px] sm:text-xs font-black rounded-full tracking-wider uppercase mb-1.5 sm:mb-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#ffe600] text-[#420404] text-[10px] sm:text-xs font-black rounded-full tracking-wider uppercase mb-2">
+                  <Sparkles className="w-3 h-3" />
                   Official Registration Form
                 </span>
                 <h1 className="text-xl xs:text-2xl sm:text-3xl font-black text-[#ffe600] break-words">
@@ -211,9 +223,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
               </div>
 
               {/* Event quick summary pill */}
-              <div className="bg-[#4a0606] border border-[#ffe600]/40 rounded-xl p-3 text-xs space-y-0.5 text-[#fff380] shrink-0">
+              <div className="bg-[#4a0606] border border-[#ffe600]/40 rounded-2xl p-3 text-xs space-y-0.5 text-[#fff380] shrink-0 shadow-xs">
                 <p className="font-black text-[#ffe600] break-words">{activeMeeting.title}</p>
-                <p className="text-[#ffe600]">{activeMeeting.date} • {activeMeeting.time}</p>
+                <p className="text-[#ffe600] font-mono">{activeMeeting.date} • {activeMeeting.time}</p>
                 <p className="text-[#fff380]/80 truncate max-w-[200px] xs:max-w-xs">{activeMeeting.venue}</p>
               </div>
             </div>
@@ -230,7 +242,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                     setSelectedMeetingId(e.target.value);
                     setFormData(prev => ({ ...prev, selectedMeetingId: e.target.value }));
                   }}
-                  className="w-full sm:w-auto px-3 py-2 bg-[#2e0303] border border-[#ffe600]/50 rounded-xl text-xs sm:text-sm text-[#ffff00] font-bold focus:outline-hidden focus:ring-2 focus:ring-[#ffe600]"
+                  className="w-full sm:w-auto min-h-[44px] px-3 py-2 bg-[#2e0303] border border-[#ffe600]/50 rounded-xl text-xs sm:text-sm text-[#ffff00] font-bold focus:outline-hidden focus:ring-2 focus:ring-[#ffe600]"
                 >
                   {currentMeetingList.map(m => {
                     const mStats = getMeetingCapacityStats(m);
@@ -247,7 +259,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
 
           {/* Registration Closed / Full Banner if applicable */}
           {!isRegOpen && (
-            <div className="m-6 p-4 rounded-xl bg-red-950/90 border-2 border-red-500 text-white flex items-start gap-3 text-sm">
+            <div className="m-4 sm:m-6 p-4 rounded-2xl bg-red-950/90 border-2 border-red-500 text-white flex items-start gap-3 text-sm">
               <XCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold text-red-200">
@@ -265,7 +277,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
 
           {/* Error alert banner if any general failure */}
           {serverError && (
-            <div className="m-6 p-4 rounded-xl bg-[#2e0303] border-2 border-[#ffe600] text-[#ffe600] flex items-start gap-3 text-sm">
+            <div className="m-4 sm:m-6 p-4 rounded-2xl bg-[#2e0303] border-2 border-[#ffe600] text-[#ffe600] flex items-start gap-3 text-sm">
               <AlertCircle className="w-5 h-5 text-[#ffe600] shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">Submission Notice</p>
@@ -275,7 +287,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
           )}
 
           {/* Form Start */}
-          <form onSubmit={handleSubmit} noValidate className="p-6 sm:p-8 lg:p-10 space-y-8">
+          <form onSubmit={handleSubmit} noValidate className="p-4 sm:p-8 lg:p-10 space-y-8">
             
             {/* Section 1: Personal Information */}
             <div className="space-y-5">
@@ -304,9 +316,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       placeholder="e.g. K. Vijayaraghavan"
                       value={formData.fullName}
                       onChange={handleChange}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl border ${
                         errors.fullName ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     />
                   </div>
                   {errors.fullName && (
@@ -333,9 +345,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       placeholder="10-digit mobile number"
                       value={formData.mobileNumber}
                       onChange={handleChange}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl border ${
                         errors.mobileNumber ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     />
                   </div>
                   {errors.mobileNumber && (
@@ -361,9 +373,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       placeholder="your.email@example.com"
                       value={formData.email}
                       onChange={handleChange}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl border ${
                         errors.email ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     />
                   </div>
                   {errors.email && (
@@ -382,7 +394,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       Age <span className="text-[#ffff00]">*</span>
                     </label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#ffe600]">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#ffe600]">
                         <Hash className="w-4 h-4" />
                       </div>
                       <input
@@ -394,9 +406,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                         placeholder="18+"
                         value={formData.age}
                         onChange={handleChange}
-                        className={`w-full pl-9 pr-2 py-3 rounded-xl border ${
+                        className={`w-full min-h-[48px] pl-8 pr-2 py-3 rounded-xl border ${
                           errors.age ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                        } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                        } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                       />
                     </div>
                     {errors.age && (
@@ -416,9 +428,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       name="gender"
                       value={formData.gender}
                       onChange={handleChange}
-                      className={`w-full px-3 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] px-3 py-3 rounded-xl border ${
                         errors.gender ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     >
                       <option value="" className="bg-[#380404] text-[#ffff00]">Select</option>
                       {genderOptions.map(g => (
@@ -459,9 +471,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       name="district"
                       value={formData.district}
                       onChange={handleChange}
-                      className={`w-full px-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] px-4 py-3 rounded-xl border ${
                         errors.district ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     >
                       <option value="" className="bg-[#380404] text-[#ffff00]">-- Select Your District --</option>
                       {districtsList.map(dist => (
@@ -492,9 +504,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       placeholder="e.g. Vikravandi / Mylapore / Madurai Central"
                       value={formData.constituency}
                       onChange={handleChange}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl border ${
                         errors.constituency ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     />
                   </div>
                   {errors.constituency && (
@@ -520,9 +532,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       placeholder="e.g. Viluppuram / Chennai / Trichy"
                       value={formData.city}
                       onChange={handleChange}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl border ${
                         errors.city ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     />
                   </div>
                   {errors.city && (
@@ -549,9 +561,9 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                       max="10"
                       value={formData.attendeeCount}
                       onChange={handleChange}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                      className={`w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl border ${
                         errors.attendeeCount ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                      } text-[#ffff00] focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                      } text-[#ffff00] focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                     />
                   </div>
                   <p className="text-[11px] text-[#fff380]/80">Including yourself (Max 10 passes per registration)</p>
@@ -579,7 +591,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                     onChange={handleChange}
                     className={`w-full p-3.5 rounded-xl border ${
                       errors.address ? 'border-[#ffff00] bg-[#2e0303]' : 'border-[#ffe600]/40 bg-[#380404]'
-                    } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium transition-all`}
+                    } text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-base sm:text-sm font-medium transition-all`}
                   />
                 </div>
                 {errors.address && (
@@ -592,7 +604,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
             </div>
 
             {/* Section 3: Declaration Checkbox */}
-            <div className="p-5 rounded-2xl bg-[#380404] border border-[#ffe600]/40 space-y-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#380404] border border-[#ffe600]/40 space-y-3">
               <div className={`flex items-start gap-3 ${errors.confirmed ? 'form-error-field' : ''}`}>
                 <input
                   id="confirmed"
@@ -600,29 +612,29 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                   type="checkbox"
                   checked={formData.confirmed}
                   onChange={handleChange}
-                  className="w-4 h-4 mt-0.5 rounded-md text-[#ffe600] border-[#ffe600] focus:ring-[#ffe600] cursor-pointer accent-[#ffe600]"
+                  className="w-5 h-5 mt-0.5 rounded-md text-[#ffe600] border-[#ffe600] focus:ring-[#ffe600] cursor-pointer accent-[#ffe600]"
                 />
-                <label htmlFor="confirmed" className="text-sm font-bold text-[#ffe600] cursor-pointer select-none">
-                  I confirm that the information provided is correct.
+                <label htmlFor="confirmed" className="text-xs sm:text-sm font-bold text-[#ffe600] cursor-pointer select-none">
+                  I confirm that all details provided are accurate and authorize TVK to generate my verified entry badge.
                 </label>
               </div>
               {errors.confirmed && (
-                <p className="text-xs text-[#ffff00] font-bold ml-7">
+                <p className="text-xs text-[#ffff00] font-bold ml-8">
                   {errors.confirmed}
                 </p>
               )}
-              <p className="text-xs text-[#fff380]/80 ml-7">
-                By submitting, you agree to receive digital meeting pass details and administrative event alerts.
+              <p className="text-[11px] sm:text-xs text-[#fff380]/80 ml-8">
+                By submitting, you agree to receive digital meeting pass details and event administrative notifications.
               </p>
             </div>
 
             {/* Submit Button */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center gap-4">
+            <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
               <button
                 id="submit-registration-btn"
                 type="submit"
                 disabled={isSubmitting || !isRegOpen}
-                className="w-full sm:flex-1 py-3.5 px-8 bg-[#ffe600] hover:bg-[#ffff00] active:bg-[#ffd000] disabled:opacity-50 disabled:cursor-not-allowed text-[#420404] font-black text-base rounded-full shadow-custom hover:scale-[1.01] transition-all flex items-center justify-center gap-3 cursor-pointer"
+                className="w-full sm:flex-1 min-h-[50px] py-3.5 px-8 bg-gradient-to-r from-[#ffe600] via-[#ffd700] to-[#ffec3d] hover:from-[#ffff20] hover:to-[#ffd700] active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed text-[#420404] font-black text-sm sm:text-base rounded-full shadow-[0_4px_18px_rgba(255,230,0,0.35)] hover:shadow-[0_6px_26px_rgba(255,230,0,0.55)] transition-all flex items-center justify-center gap-3 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -634,7 +646,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                 ) : (
                   <>
                     <ShieldCheck className="w-5 h-5 text-[#420404]" />
-                    <span>Submit Registration</span>
+                    <span>Submit & Generate Pass</span>
                   </>
                 )}
               </button>
@@ -643,7 +655,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
                 id="cancel-registration-btn"
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="w-full sm:w-auto py-3.5 px-6 bg-[#380404] hover:bg-[#2e0303] text-[#ffe600] font-bold text-sm rounded-full border border-[#ffe600]/40 transition-colors cursor-pointer"
+                className="w-full sm:w-auto min-h-[50px] py-3.5 px-6 bg-[#380404] hover:bg-[#2e0303] text-[#ffe600] font-bold text-sm rounded-full border border-[#ffe600]/40 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -651,7 +663,7 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
 
           </form>
 
-        </div>
+        </motion.div>
 
       </div>
     </div>

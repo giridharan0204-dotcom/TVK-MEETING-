@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { PageView, MeetingInfo, RegistrationRecord } from '../types';
-import { Calendar, Clock, MapPin, Building, ArrowRight, Info, CheckCircle, Sparkles, Share2, Users, AlertCircle } from 'lucide-react';
-import { SocialShareComponent } from './SocialShareComponent';
+import { Calendar, Clock, MapPin, Building, ArrowRight, Info, CheckCircle, Sparkles, Share2, Users } from 'lucide-react';
 import { SocialShareModal } from './SocialShareModal';
 import { getMeetingCapacityStats } from '../utils/capacityUtils';
+import { motion } from 'motion/react';
 
 interface MeetingSectionProps {
   meeting: MeetingInfo;
@@ -29,7 +29,7 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
   return (
     <section 
       id="meeting-section" 
-      className={`py-12 sm:py-16 md:py-24 w-full max-w-full ${
+      className={`py-10 sm:py-16 md:py-20 w-full max-w-full ${
         isStandalonePage 
           ? 'bg-gradient-to-b from-[#4a0606]/90 via-[#3a0303]/95 to-[#2a0202] min-h-[85vh]' 
           : 'bg-gradient-to-b from-[#3d0404]/80 via-[#450505]/85 to-[#380303]/90'
@@ -43,17 +43,23 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
       <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header with Refined Typography */}
-        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 md:mb-16">
+        <motion.div 
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4 }}
+          className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 md:mb-14"
+        >
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#2a0202]/90 border border-[#ffe600]/40 text-[#ffe600] text-xs font-bold uppercase tracking-wider mb-2.5 sm:mb-3 shadow-xs">
             <Sparkles className="w-3.5 h-3.5 text-[#ffe600]" />
             <span>Official Schedule & Venue</span>
           </div>
 
           <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-black text-[#ffe600] tracking-tight font-display drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-            Upcoming Meeting
+            Assembly Details & Schedule
           </h2>
           <p className="mt-2 sm:mt-3 text-xs xs:text-sm sm:text-base md:text-lg text-[#fff8cc]/90 font-medium leading-relaxed">
-            Complete details and schedule for the upcoming TVK assembly. Please register early to secure your seat.
+            Complete itinerary and venue guidelines for the upcoming TVK assembly. Please register early to secure your confirmed entry pass.
           </p>
 
           {/* Meeting Picker if multiple meetings exist */}
@@ -63,7 +69,7 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
                 <button
                   key={m.id}
                   onClick={() => onSelectMeeting && onSelectMeeting(m)}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer transform hover:-translate-y-0.5 ${
+                  className={`px-4 sm:px-5 py-2 min-h-[44px] rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer transform hover:-translate-y-0.5 ${
                     m.id === meeting.id
                       ? 'bg-[#ffe600] text-[#380303] shadow-[0_4px_14px_rgba(255,230,0,0.4)] scale-102 font-black'
                       : 'bg-[#300303] text-[#fff8cc] border border-[#ffe600]/35 hover:border-[#ffe600] hover:bg-[#420404]'
@@ -74,14 +80,20 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
               ))}
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Meeting Information Card with Glassmorphic Elevated Frame */}
-        <div className="max-w-4xl mx-auto bg-gradient-to-b from-[#420404] to-[#300303] rounded-3xl border-2 border-[#ffe600]/40 shadow-custom overflow-hidden transition-all duration-300 hover:border-[#ffe600]/70 hover:shadow-[0_16px_50px_rgba(0,0,0,0.7)]">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45 }}
+          className="max-w-4xl mx-auto bg-gradient-to-b from-[#420404] to-[#300303] rounded-3xl border-2 border-[#ffe600]/40 shadow-custom overflow-hidden transition-all duration-300 hover:border-[#ffe600]/70 hover:shadow-[0_16px_50px_rgba(0,0,0,0.7)]"
+        >
           
           {/* Card Banner Header */}
           <div className="bg-gradient-to-r from-[#320202] via-[#3d0404] to-[#320202] p-4 sm:p-6 md:p-8 text-[#ffe600] relative border-b border-[#ffe600]/30">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] sm:text-xs font-black rounded-full tracking-wider uppercase shadow-xs ${
@@ -119,34 +131,17 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
                 )}
               </div>
 
-              <div className="shrink-0 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 pt-1 sm:pt-0">
+              {/* Quick Share Trigger */}
+              <div className="shrink-0 flex items-center gap-2">
                 <button
-                  id="meeting-card-top-share-btn"
+                  id="meeting-card-quick-share-btn"
                   onClick={() => setShareModalOpen(true)}
-                  className="px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#260202] hover:bg-[#380303] text-[#ffe600] font-bold text-xs sm:text-sm rounded-full border border-[#ffe600]/40 hover:border-[#ffe600] transition-all duration-200 inline-flex items-center gap-2 cursor-pointer shadow-sm hover:shadow-gold-glow"
+                  className="px-4 py-2.5 min-h-[44px] bg-[#260202] hover:bg-[#380303] text-[#ffe600] font-bold text-xs sm:text-sm rounded-full border border-[#ffe600]/40 hover:border-[#ffe600] transition-all duration-200 inline-flex items-center gap-2 cursor-pointer shadow-xs hover:shadow-gold-glow"
                   title="Share invitation link on WhatsApp / Twitter"
                 >
                   <Share2 className="w-4 h-4 text-[#ffe600]" />
-                  <span>Share</span>
+                  <span>Share Event</span>
                 </button>
-
-                {isRegOpen ? (
-                  <button
-                    id="meeting-card-top-register-btn"
-                    onClick={() => {
-                      onNavigate('register');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="group relative px-5 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#ffe600] via-[#ffd700] to-[#ffec3d] hover:from-[#ffff20] hover:to-[#ffd700] active:scale-98 text-[#3d0404] font-black text-xs sm:text-sm rounded-full shadow-[0_4px_16px_rgba(255,230,0,0.3)] hover:shadow-[0_6px_22px_rgba(255,230,0,0.5)] transition-all duration-200 inline-flex items-center gap-2 cursor-pointer transform hover:-translate-y-0.5"
-                  >
-                    <span>Register Now</span>
-                    <ArrowRight className="w-4 h-4 text-[#3d0404] transition-transform duration-200 group-hover:translate-x-1" />
-                  </button>
-                ) : (
-                  <span className="px-4 py-2.5 bg-red-950/90 text-red-200 border border-red-500/50 rounded-full text-xs font-black">
-                    {stats.isFull ? 'Registration Full' : 'Registration Closed'}
-                  </span>
-                )}
               </div>
             </div>
           </div>
@@ -217,7 +212,7 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
               </div>
             </div>
 
-            {/* Progress Bar */}
+            {/* Progress Bar with Motion */}
             <div className="space-y-1 pt-1">
               <div className="flex justify-between text-[11px] sm:text-xs font-bold text-[#ffe600]">
                 <span>Attendance: {stats.registered} / {stats.limit}</span>
@@ -319,8 +314,8 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
 
           </div>
 
-          {/* Important Guidelines & Notes */}
-          <div className="p-4 sm:p-6 md:p-8 bg-[#2c0202] space-y-4">
+          {/* Important Guidelines & Unified Action Hub */}
+          <div className="p-4 sm:p-6 md:p-8 bg-[#2c0202] space-y-5">
             {meeting.description && (
               <div className="pb-3 border-b border-[#ffe600]/20">
                 <p className="text-xs sm:text-sm text-[#fff8cc]/90 leading-relaxed font-medium">
@@ -347,17 +342,17 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
               </>
             )}
 
-            {/* Bottom Call to Action inside Card */}
-            <div className="pt-4 mt-3 border-t border-[#ffe600]/25 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+            {/* Decisive Primary Action Hub */}
+            <div className="pt-5 mt-4 border-t border-[#ffe600]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
               <span className="text-[11px] sm:text-xs text-[#fff8cc]/75 font-normal text-center sm:text-left">
-                * Real-time meeting schedule & capacity verified via Tamizhaga Vettri Kazhagam IT Wing.
+                * Real-time meeting schedule verified via Tamizhaga Vettri Kazhagam IT Wing.
               </span>
 
-              <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
+              <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <button
-                  id="meeting-card-bottom-share-btn"
+                  id="meeting-card-action-share-btn"
                   onClick={() => setShareModalOpen(true)}
-                  className="w-full sm:w-auto px-5 py-3 bg-[#260202] hover:bg-[#380303] text-[#ffe600] font-bold text-xs sm:text-sm rounded-full border border-[#ffe600]/40 hover:border-[#ffe600] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:shadow-gold-glow"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 bg-[#260202] hover:bg-[#380303] active:scale-98 text-[#ffe600] font-bold text-xs sm:text-sm rounded-full border border-[#ffe600]/40 hover:border-[#ffe600] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-xs hover:shadow-gold-glow"
                 >
                   <Share2 className="w-4 h-4 text-[#ffe600]" />
                   <span>Share Invitation</span>
@@ -365,20 +360,20 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
 
                 {isRegOpen ? (
                   <button
-                    id="meeting-card-bottom-register-btn"
+                    id="meeting-card-action-register-btn"
                     onClick={() => {
                       onNavigate('register');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-gradient-to-r from-[#ffe600] via-[#ffd700] to-[#ffec3d] hover:from-[#ffff20] hover:to-[#ffd700] active:scale-98 text-[#3d0404] font-black text-xs sm:text-sm rounded-full shadow-[0_4px_16px_rgba(255,230,0,0.3)] hover:shadow-[0_6px_24px_rgba(255,230,0,0.5)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5"
+                    className="w-full sm:w-auto min-h-[48px] px-7 sm:px-9 py-3.5 bg-gradient-to-r from-[#ffe600] via-[#ffd700] to-[#ffec3d] hover:from-[#ffff20] hover:to-[#ffd700] active:scale-98 text-[#3d0404] font-black text-sm rounded-full shadow-[0_4px_16px_rgba(255,230,0,0.3)] hover:shadow-[0_6px_24px_rgba(255,230,0,0.5)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5"
                   >
-                    <span>Register Now</span>
+                    <span>Register for Pass</span>
                     <ArrowRight className="w-4 h-4 text-[#3d0404]" />
                   </button>
                 ) : (
                   <button
                     disabled
-                    className="w-full sm:w-auto px-6 sm:px-8 py-3.5 bg-gray-800 text-gray-400 font-bold text-xs sm:text-sm rounded-full opacity-60 cursor-not-allowed"
+                    className="w-full sm:w-auto min-h-[48px] px-6 sm:px-8 py-3.5 bg-gray-800 text-gray-400 font-bold text-xs sm:text-sm rounded-full opacity-60 cursor-not-allowed"
                   >
                     {stats.isFull ? 'Registration Full' : 'Registration Closed'}
                   </button>
@@ -388,16 +383,7 @@ export const MeetingSection: React.FC<MeetingSectionProps> = ({
 
           </div>
 
-        </div>
-
-        {/* Dedicated Social Media Sharing Banner */}
-        <div className="max-w-4xl mx-auto mt-6 sm:mt-8">
-          <SocialShareComponent
-            meeting={meeting}
-            title="Invite Cadre & Fellow Citizens"
-            subtitle="Spread the word for this TVK Assembly on WhatsApp or X (Twitter) with one click"
-          />
-        </div>
+        </motion.div>
 
       </div>
 

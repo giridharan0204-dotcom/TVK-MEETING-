@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { loginAdmin, loginAsDemoAdmin } from '../../services/authService';
+import { loginAdmin } from '../../services/authService';
 import { isFirebaseConfigured } from '../../firebase/config';
-import { ShieldCheck, Lock, Mail, Loader2, ArrowLeft, KeyRound, AlertTriangle, ExternalLink, Sparkles } from 'lucide-react';
+import { ShieldCheck, Lock, Mail, Loader2, ArrowLeft, KeyRound, AlertTriangle } from 'lucide-react';
 import { PageView } from '../../types';
 
 interface AdminLoginProps {
@@ -40,18 +40,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
     }
   };
 
-  const handleInstantDemoLogin = () => {
-    loginAsDemoAdmin();
-    onLoginSuccess();
-  };
-
-  const handleQuickDemoFill = () => {
-    setEmail('admin@tvkportal.org');
-    setPassword('admin123');
-  };
-
-  const isConfigNotFound = error?.includes('Firebase Authentication is not activated') || error?.includes('configuration-not-found');
-
   return (
     <div className="min-h-screen bg-[#6b0c0c] text-[#ffe600] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md px-4">
@@ -67,8 +55,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
           </button>
 
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4a0606] border border-[#ffe600]/40 text-xs font-bold">
-            <span className={`w-2 h-2 rounded-full ${firebaseReady ? 'bg-green-400' : 'bg-yellow-400 animate-pulse'}`}></span>
-            <span>{firebaseReady ? 'Firebase Connected' : 'Demo Auth Mode'}</span>
+            <span className={`w-2 h-2 rounded-full ${firebaseReady ? 'bg-green-400' : 'bg-red-400'}`}></span>
+            <span>{firebaseReady ? 'Firebase Connected' : 'Offline'}</span>
           </div>
         </div>
 
@@ -91,7 +79,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
         <div className="bg-[#4a0606] py-8 px-6 sm:px-10 rounded-2xl border-2 border-[#ffe600]/50 shadow-2xl space-y-6">
           
           {error && (
-            <div className="p-4 rounded-xl bg-[#2e0303] border-2 border-[#ffff00] text-[#ffe600] space-y-3 text-sm">
+            <div className="p-4 rounded-xl bg-[#2e0303] border-2 border-[#ffff00] text-[#ffe600] space-y-2 text-sm">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-[#ffff00] shrink-0 mt-0.5" />
                 <div>
@@ -99,28 +87,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
                   <p className="text-xs text-[#fff380] mt-1 leading-relaxed">{error}</p>
                 </div>
               </div>
-
-              {isConfigNotFound && (
-                <div className="pt-2 border-t border-[#ffe600]/20 flex flex-col gap-2">
-                  <a
-                    href="https://console.firebase.google.com/project/party-registration-4cbcd/authentication/providers"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#ffe600] text-[#4a0606] font-bold text-xs hover:bg-[#ffff00] transition-colors"
-                  >
-                    <span>Open Firebase Console to Enable Email/Password</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleInstantDemoLogin}
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#380404] text-[#ffe600] font-bold text-xs hover:bg-[#2a0303] border border-[#ffe600]/30 transition-colors"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-[#ffff00]" />
-                    <span>Or Continue in Demo Admin Mode</span>
-                  </button>
-                </div>
-              )}
             </div>
           )}
 
@@ -139,7 +105,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
                   id="admin-email"
                   type="email"
                   required
-                  placeholder="admin@tvkportal.org"
+                  autoComplete="email"
+                  placeholder="Enter admin email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#ffe600]/40 bg-[#380404] text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium"
@@ -160,7 +127,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
                   id="admin-password"
                   type="password"
                   required
-                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#ffe600]/40 bg-[#380404] text-[#ffff00] placeholder-[#fff380]/40 focus:outline-hidden focus:ring-2 focus:ring-[#ffe600] focus:border-[#ffe600] text-sm font-medium"
@@ -188,30 +156,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onNaviga
               )}
             </button>
           </form>
-
-          {/* Quick Demo Helper */}
-          <div className="pt-4 border-t border-[#ffe600]/25 text-center space-y-2.5">
-            <p className="text-xs text-[#fff380]/80">
-              Need instant access while setting up Firebase Authentication?
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={handleQuickDemoFill}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#380404] hover:bg-[#2e0303] text-xs font-bold text-[#ffe600] border border-[#ffe600]/30 transition-colors cursor-pointer"
-              >
-                <span>Auto-fill Demo Form</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleInstantDemoLogin}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ffe600]/20 hover:bg-[#ffe600]/30 text-xs font-bold text-[#ffff00] border border-[#ffe600]/40 transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#ffff00]" />
-                <span>Instant Demo Access</span>
-              </button>
-            </div>
-          </div>
 
         </div>
 

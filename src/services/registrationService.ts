@@ -9,7 +9,10 @@ import {
   query, 
   orderBy,
   Timestamp,
-  runTransaction
+  runTransaction,
+  writeBatch,
+  getDocs,
+  where
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured, handleFirestoreError, OperationType } from '../firebase/config';
 import { RegistrationFormData, RegistrationRecord, MeetingInfo } from '../types';
@@ -276,7 +279,8 @@ export async function saveRegistration(
  */
 export function subscribeToRegistrations(
   callback: (records: RegistrationRecord[]) => void,
-  meetingId?: string
+  meetingId?: string,
+  onError?: (error: any) => void
 ): () => void {
   if (isFirebaseConfigured() && db) {
     const regRef = collection(db, 'registrations');
@@ -323,6 +327,7 @@ export function subscribeToRegistrations(
       },
       (error) => {
         handleFirestoreError(error, OperationType.LIST, 'registrations');
+        if (onError) onError(error);
         const local = getLocalRegistrations();
         const filtered = meetingId ? local.filter(r => r.meetingId === meetingId) : local;
         callback(filtered);
@@ -343,22 +348,46 @@ export function subscribeToRegistrations(
     callback(updatedFiltered);
   };
   window.addEventListener('storage', storageHandler);
+  window.addEventListener('tvk-registrations-updated', storageHandler);
 
   return () => {
     window.removeEventListener('storage', storageHandler);
+    window.removeEventListener('tvk-registrations-updated', storageHandler);
   };
 }
 
 /**
- * Deletes a registration record (Admin Action)
+ * Deletes a single registration record (Admin Action)
  */
-export async function deleteRegistration(recordId: string): Promise<{ success: boolean; error?: string }> {
+export async function deleteRegistration(
+  recordId: string, 
+  meetingId?: string, 
+  attendeeCount: number = 1
+): Promise<{ success: boolean; error?: string }> {
   if (!recordId) return { success: false, error: 'Registration ID required' };
 
   if (isFirebaseConfigured() && db) {
     try {
       const docRef = doc(db, 'registrations', recordId);
       await deleteDoc(docRef);
+
+      // Decrement meeting registered count if meetingId is provided
+      if (meetingId) {
+        try {
+          const mRef = doc(db, 'meetings', meetingId);
+          await runTransaction(db, async (txn) => {
+            const mSnap = await txn.get(mRef);
+            if (mSnap.exists()) {
+              const current = mSnap.data().registeredCount || 0;
+              const nextCount = Math.max(0, current - attendeeCount);
+              txn.update(mRef, { registeredCount: nextCount, updatedAt: serverTimestamp() });
+            }
+          });
+        } catch (mErr) {
+          console.warn('Could not decrement meeting registeredCount:', mErr);
+        }
+      }
+
       return { success: true };
     } catch (err: any) {
       handleFirestoreError(err, OperationType.DELETE, `registrations/${recordId}`);
@@ -370,6 +399,164 @@ export async function deleteRegistration(recordId: string): Promise<{ success: b
   const local = getLocalRegistrations();
   const updated = local.filter(r => r.id !== recordId && r.registrationId !== recordId);
   saveLocalRegistrations(updated);
+
+  if (meetingId) {
+    const localMeetings = getLocalMeetings();
+    const updatedMeetings = localMeetings.map(m => {
+      if (m.id === meetingId) {
+        return { ...m, registeredCount: Math.max(0, (m.registeredCount || 0) - attendeeCount) };
+      }
+      return m;
+    });
+    saveLocalMeetings(updatedMeetings);
+  }
+
+  window.dispatchEvent(new Event('storage'));
+  window.dispatchEvent(new CustomEvent('tvk-registrations-updated'));
   return { success: true };
+}
+
+/**
+ * Deletes multiple registrations in batch (Admin Action)
+ */
+export async function deleteMultipleRegistrations(
+  recordIds: string[],
+  meetingId?: string
+): Promise<{ success: boolean; deletedCount: number; error?: string }> {
+  if (!recordIds || recordIds.length === 0) {
+    return { success: true, deletedCount: 0 };
+  }
+
+  return deleteAllRegistrations({ meetingId, recordIds });
+}
+
+/**
+ * Deletes ALL registrations (or all matching a meeting/recordIds filter) at the same time (Admin Action)
+ */
+export async function deleteAllRegistrations(options?: {
+  meetingId?: string;
+  recordIds?: string[];
+}): Promise<{ success: boolean; deletedCount: number; error?: string }> {
+  const targetMeetingId = options?.meetingId && options.meetingId !== 'all' ? options.meetingId : undefined;
+  const targetRecordIds = options?.recordIds && options.recordIds.length > 0 ? options.recordIds : undefined;
+
+  let totalDeleted = 0;
+
+  if (isFirebaseConfigured() && db) {
+    try {
+      // 1. Identify which documents to delete
+      const refsToDelete: Array<{ ref: any; meetingId?: string; attendeeCount?: number }> = [];
+
+      if (targetRecordIds && targetRecordIds.length > 0) {
+        // Specific records requested
+        for (const rId of targetRecordIds) {
+          refsToDelete.push({ ref: doc(db, 'registrations', rId), meetingId: targetMeetingId });
+        }
+      } else {
+        // Query Firestore for all docs or filtered by meetingId
+        let q = query(collection(db, 'registrations'));
+        if (targetMeetingId) {
+          q = query(collection(db, 'registrations'), where('meetingId', '==', targetMeetingId));
+        }
+        const snap = await getDocs(q);
+        snap.docs.forEach(d => {
+          const dData = d.data();
+          refsToDelete.push({
+            ref: d.ref,
+            meetingId: dData.meetingId,
+            attendeeCount: Number(dData.attendeeCount) || 1
+          });
+        });
+      }
+
+      totalDeleted = refsToDelete.length;
+
+      // 2. Commit in Firestore Batches (max 400 operations per batch)
+      const BATCH_LIMIT = 400;
+      for (let i = 0; i < refsToDelete.length; i += BATCH_LIMIT) {
+        const slice = refsToDelete.slice(i, i + BATCH_LIMIT);
+        const batch = writeBatch(db);
+        slice.forEach(item => {
+          batch.delete(item.ref);
+        });
+        await batch.commit();
+      }
+
+      // 3. Reset/Recalculate meeting registeredCount
+      try {
+        if (targetMeetingId) {
+          // Reset registeredCount for this specific meeting
+          const mRef = doc(db, 'meetings', targetMeetingId);
+          await updateDoc(mRef, { registeredCount: 0, updatedAt: serverTimestamp() });
+        } else if (!targetRecordIds) {
+          // Global delete all: reset registeredCount on all meetings
+          const meetingsSnap = await getDocs(collection(db, 'meetings'));
+          const mBatch = writeBatch(db);
+          meetingsSnap.docs.forEach(mDoc => {
+            mBatch.update(mDoc.ref, { registeredCount: 0, updatedAt: serverTimestamp() });
+          });
+          await mBatch.commit();
+        }
+      } catch (mErr) {
+        console.warn('Could not reset meeting registeredCount in Firestore:', mErr);
+      }
+
+      // Sync local storage copy too
+      const local = getLocalRegistrations();
+      let updatedLocal: RegistrationRecord[] = [];
+      if (targetRecordIds) {
+        const idSet = new Set(targetRecordIds);
+        updatedLocal = local.filter(r => !idSet.has(r.id || '') && !idSet.has(r.registrationId));
+      } else if (targetMeetingId) {
+        updatedLocal = local.filter(r => r.meetingId !== targetMeetingId);
+      } else {
+        updatedLocal = [];
+      }
+      saveLocalRegistrations(updatedLocal);
+
+      window.dispatchEvent(new Event('storage'));
+      window.dispatchEvent(new CustomEvent('tvk-registrations-updated'));
+
+      return { success: true, deletedCount: totalDeleted };
+    } catch (err: any) {
+      handleFirestoreError(err, OperationType.DELETE, 'registrations/batch-all');
+      return { 
+        success: false, 
+        deletedCount: totalDeleted, 
+        error: 'Failed to delete registrations from database. Please check your admin permissions.' 
+      };
+    }
+  }
+
+  // 4. Local storage fallback
+  const local = getLocalRegistrations();
+  let remaining: RegistrationRecord[] = [];
+
+  if (targetRecordIds && targetRecordIds.length > 0) {
+    const idSet = new Set(targetRecordIds);
+    remaining = local.filter(r => !idSet.has(r.id || '') && !idSet.has(r.registrationId));
+  } else if (targetMeetingId) {
+    remaining = local.filter(r => r.meetingId !== targetMeetingId);
+  } else {
+    remaining = [];
+  }
+
+  totalDeleted = local.length - remaining.length;
+  saveLocalRegistrations(remaining);
+
+  // Reset meeting registered count in local storage
+  const localMeetings = getLocalMeetings();
+  if (targetMeetingId) {
+    const updatedMeetings = localMeetings.map(m => m.id === targetMeetingId ? { ...m, registeredCount: 0 } : m);
+    saveLocalMeetings(updatedMeetings);
+  } else if (!targetRecordIds) {
+    const updatedMeetings = localMeetings.map(m => ({ ...m, registeredCount: 0 }));
+    saveLocalMeetings(updatedMeetings);
+  }
+
+  window.dispatchEvent(new Event('storage'));
+  window.dispatchEvent(new CustomEvent('tvk-registrations-updated'));
+
+  return { success: true, deletedCount: totalDeleted };
 }
 

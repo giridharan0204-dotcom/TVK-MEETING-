@@ -4,17 +4,59 @@ import { AdminUser, logoutAdmin } from '../../services/authService';
 import { 
   LayoutDashboard, Calendar, Users, LogOut, Plus, 
   Clock, MapPin, Building, ShieldCheck, ArrowUpRight, 
-  CheckCircle2, Sparkles, ExternalLink, RefreshCw 
+  CheckCircle2, Sparkles, ExternalLink, RefreshCw, AlertTriangle, Copy, Check 
 } from 'lucide-react';
 import { MeetingManagement } from './MeetingManagement';
 import { RegistrationsManagement } from './RegistrationsManagement';
 import { ToastNotification, ToastMessage } from './ToastNotification';
 import { getMeetingCapacityStats } from '../../utils/capacityUtils';
+import { firebaseConfig } from '../../firebase/config';
+
+const RECOMMENDED_FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isAuthenticated();
+    }
+    match /meetings/{meetingId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredCount', 'updatedAt'])
+        && request.resource.data.registeredCount is number
+        && (!('attendanceLimit' in resource.data) || request.resource.data.registeredCount <= resource.data.attendanceLimit)
+      );
+    }
+    match /registrations/{registrationId} {
+      allow create: if request.resource.data.fullName is string
+                    && request.resource.data.fullName.size() > 0
+                    && request.resource.data.fullName.size() <= 150
+                    && request.resource.data.mobileNumber is string
+                    && request.resource.data.mobileNumber.size() > 0
+                    && request.resource.data.mobileNumber.size() <= 30
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() > 0
+                    && request.resource.data.email.size() <= 150
+                    && request.resource.data.attendeeCount is number
+                    && request.resource.data.attendeeCount >= 1
+                    && request.resource.data.attendeeCount <= 10;
+      allow read, update, delete: if isAdmin();
+    }
+    match /admins/{adminId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == adminId;
+    }
+  }
+}`;
 
 interface AdminDashboardProps {
   adminUser: AdminUser;
   meetings: MeetingInfo[];
   registrations: RegistrationRecord[];
+  firestorePermissionError?: boolean;
+  onRetrySync?: () => void;
   onLogout: () => void;
   onNavigatePublic: (page: PageView) => void;
   onSelectMeetingForPublicView: (meeting: MeetingInfo) => void;
@@ -24,6 +66,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   adminUser,
   meetings,
   registrations,
+  firestorePermissionError = false,
+  onRetrySync,
   onLogout,
   onNavigatePublic,
   onSelectMeetingForPublicView
@@ -31,6 +75,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [selectedMeetingFilter, setSelectedMeetingFilter] = useState<string>('all');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [copiedRules, setCopiedRules] = useState(false);
+
+  const handleCopyRules = async () => {
+    try {
+      await navigator.clipboard.writeText(RECOMMENDED_FIRESTORE_RULES);
+      setCopiedRules(true);
+      addToast('success', 'Firestore rules copied to clipboard.');
+      setTimeout(() => setCopiedRules(false), 3000);
+    } catch {
+      addToast('error', 'Could not copy to clipboard.');
+    }
+  };
 
   const addToast = (type: 'success' | 'error' | 'info', message: string) => {
     const id = `toast-${Date.now()}-${Math.random()}`;
@@ -164,6 +220,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Main Admin Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        {firestorePermissionError && (
+          <div className="mb-6 bg-[#2e0303] border-2 border-[#ffff00] rounded-2xl p-5 shadow-xl space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-6 h-6 text-[#ffff00] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h2 className="text-base sm:text-lg font-black text-[#ffff00]">
+                    Publish Firestore Rules on Firebase Project "{firebaseConfig.projectId}"
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#fff380] leading-relaxed">
+                    Firebase returned <code className="px-1.5 py-0.5 rounded bg-[#4a0606] text-[#ffff00]">Missing or insufficient permissions</code> because the live Firestore Rules in your external Firebase Console (<code className="px-1.5 py-0.5 rounded bg-[#4a0606] text-[#ffff00]">{firebaseConfig.projectId}</code>) are blocking reads. Copy the rules below, paste them into{' '}
+                    <a
+                      href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/rules`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline font-bold text-[#ffff00] hover:text-white"
+                    >
+                      Firebase Console &rarr; Firestore Rules
+                    </a>
+                    , click <strong>Publish</strong>, then click <strong>Retry Sync</strong>.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyRules}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#ffe600] hover:bg-[#ffff00] text-[#420404] font-black text-xs cursor-pointer transition-colors"
+                >
+                  {copiedRules ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedRules ? 'Rules Copied' : 'Copy Firestore Rules'}</span>
+                </button>
+                {onRetrySync && (
+                  <button
+                    type="button"
+                    onClick={onRetrySync}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#4a0606] hover:bg-[#380404] text-[#ffe600] border border-[#ffe600]/60 font-black text-xs cursor-pointer transition-colors"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Retry Sync</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         
         {/* DASHBOARD TAB */}
         {activeTab === 'dashboard' && (

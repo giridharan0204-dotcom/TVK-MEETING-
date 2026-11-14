@@ -39,23 +39,14 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onScrollToMeeting, meeti
           transition={{ duration: 0.4 }}
           className="relative flex items-center justify-between sm:justify-center mb-5 sm:mb-6 md:mb-8 gap-2 w-full max-w-full"
         >
-          {/* Top-Left Corner Badge & Tamil Wing Label */}
+          {/* Top-Left Corner Tamil Wing Label */}
           <div
             id="landing-top-left-badge"
             className="sm:absolute sm:left-0 sm:top-0 md:top-1 lg:top-0 z-20 pointer-events-auto flex flex-col items-center justify-center select-none shrink-0 group cursor-default"
           >
-            <div className="relative">
-              <img
-                src="/IMG_4170.PNG"
-                alt="TVK Official Badge"
-                className="w-10 h-10 xs:w-12 xs:h-12 sm:w-16 sm:h-16 md:w-22 md:h-22 lg:w-32 lg:h-32 xl:w-36 xl:h-36 object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.7)] group-hover:scale-106 group-hover:-rotate-1 transition-all duration-300"
-                loading="eager"
-              />
-              <div className="absolute inset-0 rounded-full bg-[#ffe600]/10 blur-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-            </div>
             <span
               id="tvk-it-wing-label"
-              className="-mt-0.5 sm:-mt-1 md:-mt-1.5 lg:-mt-2 text-[6.5px] xs:text-[7px] sm:text-[7.5px] md:text-[8.5px] lg:text-[10px] font-black tracking-normal text-center leading-none text-[#ffe600] font-tamil drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] whitespace-nowrap group-hover:text-[#ffff20] transition-colors"
+              className="text-[6.5px] xs:text-[7px] sm:text-[7.5px] md:text-[8.5px] lg:text-[10px] font-black tracking-normal text-center leading-none text-[#ffe600] font-tamil drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] whitespace-nowrap group-hover:text-[#ffff20] transition-colors"
             >
               தகவல் தொழில் நுட்பம் அணி
             </span>

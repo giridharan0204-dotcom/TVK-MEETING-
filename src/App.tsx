@@ -32,6 +32,8 @@ export default function App() {
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingInfo | null>(null);
   const [registrations, setRegistrations] = useState<RegistrationRecord[]>([]);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(getCurrentAdmin());
+  const [firestorePermissionError, setFirestorePermissionError] = useState(false);
+  const [retrySyncCounter, setRetrySyncCounter] = useState(0);
   
   const [lastRegistration, setLastRegistration] = useState<{
     record: RegistrationRecord;
@@ -39,35 +41,57 @@ export default function App() {
     dbError?: string;
   } | null>(null);
 
-  // 1. Subscribe to Real-time Meetings from Firestore
+  // 1. Subscribe to Real-time Meetings from Firestore (re-subscribes on auth state change)
   useEffect(() => {
-    const unsubscribe = subscribeToMeetings((loadedMeetings) => {
-      if (loadedMeetings && loadedMeetings.length > 0) {
-        setMeetings(loadedMeetings);
-        // If current selected meeting was deleted or modified, update it
-        setSelectedMeeting((prev) => {
-          if (!prev) return loadedMeetings[0];
-          const updated = loadedMeetings.find(m => m.id === prev.id);
-          return updated || loadedMeetings[0];
-        });
+    const unsubscribe = subscribeToMeetings(
+      (loadedMeetings) => {
+        setFirestorePermissionError(false);
+        if (loadedMeetings && loadedMeetings.length > 0) {
+          setMeetings(loadedMeetings);
+          // If current selected meeting was deleted or modified, update it
+          setSelectedMeeting((prev) => {
+            if (!prev) return loadedMeetings[0];
+            const updated = loadedMeetings.find(m => m.id === prev.id);
+            return updated || loadedMeetings[0];
+          });
+        }
+      },
+      (error) => {
+        if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+          setFirestorePermissionError(true);
+        }
       }
-    });
+    );
 
     return () => {
       unsubscribe();
     };
-  }, []);
+  }, [adminUser?.uid, retrySyncCounter]);
 
-  // 2. Subscribe to Real-time Registrations from Firestore
+  // 2. Subscribe to Real-time Registrations from Firestore ONLY when an authenticated admin is logged in
   useEffect(() => {
-    const unsubscribe = subscribeToRegistrations((records) => {
-      setRegistrations(records);
-    });
+    if (!adminUser) {
+      setRegistrations([]);
+      return;
+    }
+
+    const unsubscribe = subscribeToRegistrations(
+      (records) => {
+        setFirestorePermissionError(false);
+        setRegistrations(records);
+      },
+      undefined,
+      (error) => {
+        if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+          setFirestorePermissionError(true);
+        }
+      }
+    );
 
     return () => {
       unsubscribe();
     };
-  }, []);
+  }, [adminUser, retrySyncCounter]);
 
   // 3. Subscribe to Firebase Auth state
   useEffect(() => {
@@ -151,6 +175,8 @@ export default function App() {
             adminUser={adminUser}
             meetings={meetings}
             registrations={registrations}
+            firestorePermissionError={firestorePermissionError}
+            onRetrySync={() => setRetrySyncCounter((c) => c + 1)}
             onLogout={() => {
               setAdminUser(null);
               handleNavigate('home');

@@ -28,8 +28,14 @@ service cloud.firestore {
     // Only authenticated administrators can view, list, export, or manage attendee records
     match /registrations/{registrationId} {
       allow create: if request.resource.data.fullName is string
+                    && request.resource.data.fullName.size() > 0
+                    && request.resource.data.fullName.size() <= 150
                     && request.resource.data.mobileNumber is string
+                    && request.resource.data.mobileNumber.size() > 0
+                    && request.resource.data.mobileNumber.size() <= 30
                     && request.resource.data.email is string
+                    && request.resource.data.email.size() > 0
+                    && request.resource.data.email.size() <= 150
                     && request.resource.data.attendeeCount is number
                     && request.resource.data.attendeeCount >= 1
                     && request.resource.data.attendeeCount <= 10;
